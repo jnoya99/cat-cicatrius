@@ -24,6 +24,44 @@ WFS_BASE = "https://maps.effis.emergency.copernicus.eu/effis"
 # Catalonia approximate bbox (lon,lat for WFS 1.0.0)
 BBOX = (0.15, 40.5, 3.35, 42.9)
 
+# Keep only Catalonia (ES + Barcelona/Girona/Lleida/Tarragona). Bbox alone
+# still pulls FR Pyrénées / Aragón / Castellón fires that touch the rectangle.
+CAT_PROVINCES_ES = {"Barcelona", "Girona", "Lleida", "Tarragona"}
+
+
+def filter_effis_catalonia_features(obj: dict) -> dict:
+    """Drop EFFIS features outside Catalonia when COUNTRY/PROVINCE attrs exist."""
+    feats = obj.get("features") or []
+    if not feats:
+        return obj
+    props0 = feats[0].get("properties") or {}
+    # Case-insensitive key lookup
+    keys = {str(k).upper(): k for k in props0.keys()}
+    country_k = keys.get("COUNTRY")
+    province_k = keys.get("PROVINCE")
+    if country_k is None or province_k is None:
+        print(
+            "  EFFIS lacks COUNTRY/PROVINCE — keeping all bbox features",
+            flush=True,
+        )
+        return obj
+    kept = []
+    for f in feats:
+        p = f.get("properties") or {}
+        country = str(p.get(country_k, "")).upper()
+        province = str(p.get(province_k, ""))
+        if country == "ES" and province in CAT_PROVINCES_ES:
+            kept.append(f)
+    out = dict(obj)
+    out["features"] = kept
+    print(
+        f"  EFFIS Catalonia filter: {len(kept)}/{len(feats)} "
+        f"(ES + {sorted(CAT_PROVINCES_ES)})",
+        flush=True,
+    )
+    return out
+
+
 
 def wfs_url(layer: str, bbox: tuple[float, float, float, float], output_format: str) -> str:
     minx, miny, maxx, maxy = bbox
@@ -125,7 +163,9 @@ def filter_geojson_by_year(obj: dict, year: int) -> dict:
     return out
 
 
-def write_geojson(out: Path, obj: dict) -> None:
+def write_geojson(out: Path, obj: dict, *, catalonia_only: bool = True) -> None:
+    if catalonia_only and out.name.startswith("effis_"):
+        obj = filter_effis_catalonia_features(obj)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(obj, f, ensure_ascii=False)
         f.write("\n")

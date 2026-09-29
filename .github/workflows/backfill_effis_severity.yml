@@ -1,7 +1,8 @@
 name: backfill-effis-severity
 
 # Fill real Sentinel-2 dNBR severity onto CAT EFFIS footprints (2025/2026).
-# Does NOT drop non-CAT EFFIS; does NOT invent proxy severity; does NOT touch
+# Product parquet is CAT-only for EFFIS (fetch/build filter). Backfill only touches CAT scars.
+# Does NOT invent proxy severity; does NOT touch
 # Sentinel scars or Bolets Explorador HTML.
 
 "on":

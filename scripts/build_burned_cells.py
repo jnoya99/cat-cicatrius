@@ -52,6 +52,36 @@ COLUMNS = [
 # USGS-style approximate classes on raw dNBR (same as map_scars_openeo)
 _SEVERITY_RANK = {"alta": 3, "moderada": 2, "baixa": 1}
 
+# EFFIS product policy: Catalonia only (same set as map_scars_openeo / fetch_effis).
+CAT_PROVINCES_ES = {"Barcelona", "Girona", "Lleida", "Tarragona"}
+
+
+def filter_effis_catalonia_gdf(gdf):
+    """Drop EFFIS rows outside ES + BCN/GIR/LLE/TAR when attrs exist."""
+    if gdf is None or gdf.empty:
+        return gdf
+    cols = {str(c).upper(): c for c in gdf.columns}
+    country_c = cols.get("COUNTRY")
+    province_c = cols.get("PROVINCE")
+    if country_c is None or province_c is None:
+        print(
+            "[build_burned_cells] EFFIS lacks COUNTRY/PROVINCE — keeping all features",
+            flush=True,
+        )
+        return gdf
+    country = gdf[country_c].astype(str).str.upper()
+    province = gdf[province_c].astype(str)
+    keep = (country == "ES") & (province.isin(CAT_PROVINCES_ES))
+    before = len(gdf)
+    out = gdf.loc[keep].copy()
+    print(
+        f"[build_burned_cells] EFFIS Catalonia filter: {len(out)}/{before} "
+        f"(ES + {sorted(CAT_PROVINCES_ES)})",
+        flush=True,
+    )
+    return out
+
+
 
 def severity_from_dnbr(dnbr) -> str | None:
     if dnbr is None:
@@ -271,6 +301,10 @@ def load_scar_frames(scar_paths: list[Path]):
         gdf = gdf[~gdf.geometry.isna() & ~gdf.geometry.is_empty]
         gdf["_source"] = infer_source(p)
         gdf["_path"] = str(p.name)
+        if gdf["_source"].iloc[0] == "effis":
+            gdf = filter_effis_catalonia_gdf(gdf)
+            if gdf.empty:
+                continue
         # burn year column
         years = []
         for _, row in gdf.iterrows():

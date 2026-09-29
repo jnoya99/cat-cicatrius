@@ -28,7 +28,7 @@ SCHEMA_COLUMNS = [
     {"name": "year_minus_1", "type": "int 0/1", "desc": "1 if burn_year == reference_year - 1"},
     {"name": "year_minus_2", "type": "int 0/1", "desc": "1 if burn_year == reference_year - 2"},
     {"name": "frac_burned", "type": "float 0–1", "desc": "Fraction of cell intersecting scar"},
-    {"name": "severity", "type": "string or null", "desc": "baixa|moderada|alta from Sentinel dNBR (null for official/EFFIS)"},
+    {"name": "severity", "type": "string or null", "desc": "baixa|moderada|alta from Sentinel/EFFIS dNBR backfill (null for official; null when no imagery)"},
     {"name": "dnbr", "type": "float or null", "desc": "Mean dNBR of burn pixels when available"},
     {"name": "source", "type": "string", "desc": "official|sentinel|effis|bombers"},
     {"name": "confidence", "type": "string", "desc": "low|medium|high"},
