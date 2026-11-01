@@ -2,8 +2,8 @@
   "version": 1,
   "product": "cat-cicatrius",
   "description": "Cicatrius d'incendis forestals alineades a la malla 0.001° de Bolets Explorador",
-  "last_run_utc": "2026-10-01T06:47:16Z",
-  "last_run_europe_madrid": "2026-10-01T08:47:16+0200",
+  "last_run_utc": "2026-11-01T10:24:35Z",
+  "last_run_europe_madrid": "2026-11-01T11:24:35+0100",
   "reference_year": 2026,
   "grid": {
     "crs": "EPSG:4326",
@@ -15,8 +15,8 @@
   "files": {
     "burned_cells.parquet": {
       "path": "docs/burned_cells.parquet",
-      "sha256": "54bd91de731e610e3df7cd2aaa01710cb1d67044d52b5939baebb3d1a23b95c7",
-      "n_rows": 411657
+      "sha256": "3a3be4a505bd91724aa39d926e23ee05dd062900526f1c223edee5c43c734f44",
+      "n_rows": 411911
     },
     "burned_cells.geojson": {
       "path": "docs/burned_cells.geojson",
@@ -25,9 +25,9 @@
     },
     "recent_burns.bin.gz": {
       "path": "docs/recent_burns.bin.gz",
-      "sha256": "f74e1017d8b2240467e0e9c69506cb840a57b5e1a3d326ce4d6ce832f7f38ee3",
+      "sha256": "9ec8ec3c74360f8e2428517c28fba992066c4959234ce4f703a23eb484521deb",
       "note": "RB01 light index (yref + yref-1 only) for fireFac/fireSuppress; gunzip in browser",
-      "bytes": 30438
+      "bytes": 31472
     }
   },
   "schema": [
